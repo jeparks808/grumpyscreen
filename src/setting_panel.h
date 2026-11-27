@@ -88,7 +88,7 @@ class SettingPanel {
   ButtonContainer shutdown_host_btn;
 #endif
 
-  lv_obj_t *total_print_time_label;  // About tab
+  lv_obj_t *total_print_time_value;  // About tab
 };
 
 #endif // __SETTING_PANEL_H__
