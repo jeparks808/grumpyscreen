@@ -172,7 +172,7 @@ SettingPanel::SettingPanel(KWebSocketClient &c, std::mutex &l, lv_obj_t *parent)
   , shutdown_host_btn(actions_cont, Icons::SHUTDOWN_IMG, "Shutdown\nHost", &SettingPanel::_handle_callback, this,
           "Shutdown host?", "Do you want to shutdown the host?", {"Back", "Shutdown Host"})
 #endif
-  , total_print_time_value(nullptr)
+  , total_print_time_label(nullptr)
 {
   // Restart Klipper asks Moonraker to restart the service, so it stays useful
   // while Klipper is down. Firmware restart, on the other hand, is a Klipper
@@ -209,16 +209,7 @@ SettingPanel::SettingPanel(KWebSocketClient &c, std::mutex &l, lv_obj_t *parent)
   add_about_line(about_panel, std::string("Branch: ") + GUPPYSCREEN_BRANCH);
   add_about_line(about_panel, std::string("Version: ") + GUPPYSCREEN_VERSION);
   add_about_line(about_panel, "Print Statistics", true);
-  // The label is fixed, so only the value is redrawn when Moonraker answers.
-  lv_obj_t *total_print_time_row = lv_obj_create(about_panel);
-  lv_obj_remove_style_all(total_print_time_row);
-  lv_obj_clear_flag(total_print_time_row, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_size(total_print_time_row, LV_PCT(100), LV_SIZE_CONTENT);
-  lv_obj_set_flex_flow(total_print_time_row, LV_FLEX_FLOW_ROW);
-  lv_obj_set_style_pad_column(total_print_time_row, Theme::gap(), 0);
-  lv_label_set_text(lv_label_create(total_print_time_row), "Total print time:");
-  total_print_time_value = lv_label_create(total_print_time_row);
-  lv_label_set_text(total_print_time_value, "unknown");
+  total_print_time_label = add_about_line(about_panel, "Total print time: -");
 
 #ifndef OS_ANDROID
   // Android configuration is edited in the printer's grumpyscreen.ini.
@@ -443,7 +434,7 @@ void SettingPanel::refresh_active_tab() {
 }
 
 // Total time of the jobs in Moonraker's history. The reply arrives later on the
-// websocket thread; nothing waits for it and the value reads "unknown" until then.
+// websocket thread; nothing waits for it and the line reads "-" until then.
 void SettingPanel::refresh_total_print_time() {
   ws.send_jsonrpc("server.history.totals", [this](json &d) {
     if (!d.contains("result") || !d["result"].contains("job_totals")) {
@@ -453,10 +444,11 @@ void SettingPanel::refresh_total_print_time() {
     if (!t.is_number()) {
       return;
     }
-    const std::string value = format_print_time(t.template get<double>());
+    const std::string text = "Total print time: " + format_print_time(t.template get<double>());
     std::lock_guard<std::mutex> lock(lv_lock);
-    if (value != lv_label_get_text(total_print_time_value)) {
-      lv_label_set_text(total_print_time_value, value.c_str());
+    // Left alone when unchanged, so reopening the tab does not redraw the label.
+    if (text != lv_label_get_text(total_print_time_label)) {
+      lv_label_set_text(total_print_time_label, text.c_str());
     }
   });
 }
