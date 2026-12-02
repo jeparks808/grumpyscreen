@@ -89,6 +89,7 @@ class SettingPanel {
 #endif
 
   lv_obj_t *total_print_time_label;  // About tab
+  double stock_print_time;           // seconds from the stock firmware, 0 if none
 };
 
 #endif // __SETTING_PANEL_H__

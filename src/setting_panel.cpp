@@ -8,6 +8,7 @@
 #include "icons.h"
 #include "theme.h"
 
+#include <fstream>
 #include <vector>
 
 #ifndef OS_ANDROID
@@ -103,6 +104,33 @@ static void layout_tiles(lv_obj_t *cont, const std::vector<ButtonContainer *> &t
   }
 }
 
+// Seconds printed under the stock Elegoo firmware, which keeps its counter as
+// "cumulative_time : <seconds>" in /board-resource/sysconf.cfg. COSMOS leaves
+// that file in place, so the hours from before the switch carry over.
+// 0 when the file or the key is missing.
+static double read_stock_print_time() {
+#ifdef COSMOS
+  std::ifstream in("/board-resource/sysconf.cfg");
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.rfind("cumulative_time", 0) != 0) {
+      continue;
+    }
+    size_t colon = line.find(':');
+    if (colon == std::string::npos) {
+      break;
+    }
+    try {
+      double secs = std::stod(line.substr(colon + 1));
+      return secs > 0 ? secs : 0;
+    } catch (...) {
+      break;
+    }
+  }
+#endif
+  return 0;
+}
+
 static std::string format_print_time(double secs) {
   long minutes = secs > 0 ? (long)(secs / 60) : 0;
   return std::to_string(minutes / 60) + "h " + std::to_string(minutes % 60) + "m";
@@ -173,6 +201,7 @@ SettingPanel::SettingPanel(KWebSocketClient &c, std::mutex &l, lv_obj_t *parent)
           "Shutdown host?", "Do you want to shutdown the host?", {"Back", "Shutdown Host"})
 #endif
   , total_print_time_label(nullptr)
+  , stock_print_time(read_stock_print_time())
 {
   // Restart Klipper asks Moonraker to restart the service, so it stays useful
   // while Klipper is down. Firmware restart, on the other hand, is a Klipper
@@ -444,7 +473,7 @@ void SettingPanel::refresh_total_print_time() {
     if (!t.is_number()) {
       return;
     }
-    const std::string text = "Total print time: " + format_print_time(t.template get<double>());
+    const std::string text = "Total print time: " + format_print_time(stock_print_time + t.template get<double>());
     std::lock_guard<std::mutex> lock(lv_lock);
     // Left alone when unchanged, so reopening the tab does not redraw the label.
     if (text != lv_label_get_text(total_print_time_label)) {
