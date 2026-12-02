@@ -455,6 +455,11 @@ int fit_img(lv_obj_t *img, int w, int h, int max_zoom) {
   return zoom;
 }
 
+int fit_action_icon(lv_obj_t *img, int w, int h) {
+  const int size = action_icon_size();
+  return fit_img(img, std::min(w, size), std::min(h, size));
+}
+
 void fit_first_icon(lv_event_t *e) {
   lv_obj_t *box = lv_event_get_target(e);
   const int h = lv_obj_get_content_height(box);
@@ -462,6 +467,10 @@ void fit_first_icon(lv_event_t *e) {
 }
 
 int touch_h() { return scale_r(44); }
+
+int action_icon_size() { return scale_r(34); }
+
+int action_tile_h() { return scale_r(76); }
 
 int slider_h() { return scale_r(16); }
 int knob_overhang(int track_h) { return track_h / 2 + knob_pad(); }
@@ -523,6 +532,23 @@ void style_embedded_tabview(lv_obj_t *tabview) {
   lv_obj_set_style_bg_opa(tab_btns, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(tab_btns, col(SURFACE), 0);
   lv_obj_set_style_border_width(tab_btns, 0, 0);
+}
+
+void set_loading_spinner(lv_obj_t *parent, lv_obj_t *&spinner, bool loading) {
+  if (loading) {
+    if (spinner == nullptr) {
+      spinner = lv_spinner_create(parent, 1000, 60);
+      lv_obj_add_flag(spinner, LV_OBJ_FLAG_FLOATING);
+      lv_obj_set_size(spinner, scale_r(60), scale_r(60));
+      lv_obj_set_style_arc_width(spinner, scale_r(6), LV_PART_MAIN);
+      lv_obj_set_style_arc_width(spinner, scale_r(6), LV_PART_INDICATOR);
+      lv_obj_align(spinner, LV_ALIGN_CENTER, 0, 0);
+    }
+  } else if (spinner != nullptr) {
+    auto *loading_spinner = spinner;
+    spinner = nullptr;
+    lv_obj_del(loading_spinner);
+  }
 }
 
 // The base button look comes from the theme callback. This adds its label,
