@@ -2,6 +2,14 @@
 
 Grumpyscreen is a fork of GuppyScreen specifically for Simple AF, OpenCentauri Cosmos and Others
 
+## Development Status
+
+This fork is retained to support the development and hardware integration of [PrintDeck](https://github.com/jeparks808/PrintDeck) with the Elegoo Centauri Carbon running OpenCentauri COSMOS.
+
+Local modifications include displaying cumulative lifetime printing hours on the printer's physical touchscreen, consistent with the lifetime printing statistics reported by PrintDeck.
+
+Active development of this fork is currently paused. It is retained for reference, reproducibility, and potential future PrintDeck development. This repository is not the primary home of PrintDeck; see the linked project for ongoing application development.
+
 ## Features
 
 :white_check_mark: Setup Wifi  
