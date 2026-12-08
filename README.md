@@ -4,11 +4,16 @@ Grumpyscreen is a fork of GuppyScreen specifically for Simple AF, OpenCentauri C
 
 ## Development Status
 
-This fork is retained to support the development and hardware integration of [PrintDeck](https://github.com/jeparks808/PrintDeck) with the Elegoo Centauri Carbon running OpenCentauri COSMOS.
+**This fork is archived and no longer developed.** For a maintained build, use upstream [pellcorp/grumpyscreen](https://github.com/pellcorp/grumpyscreen).
 
-Local modifications include displaying cumulative lifetime printing hours on the printer's physical touchscreen, consistent with the lifetime printing statistics reported by PrintDeck.
+It was kept to support hardware integration work for [PrintDeck](https://github.com/jeparks808/PrintDeck) on an Elegoo Centauri Carbon running OpenCentauri COSMOS. PrintDeck does not build from or depend on this repository, and its development continues in its own repository.
 
-Active development of this fork is currently paused. It is retained for reference, reproducibility, and potential future PrintDeck development. This repository is not the primary home of PrintDeck; see the linked project for ongoing application development.
+### Changes made in this fork
+
+Everything outside the two changes below is upstream work by the Grumpyscreen and GuppyScreen authors (see Credits).
+
+- **Total print time on the About tab** (about 40 lines in `src/setting_panel.cpp` and `src/setting_panel.h`). Shows the lifetime print time that Moonraker records in its job history. Merged upstream in [pellcorp/grumpyscreen#508](https://github.com/pellcorp/grumpyscreen/pull/508) and included in `main` here.
+- **Print hours from the stock firmware** (about 30 lines, COSMOS builds only, branch [`lifetime-print-time-full`](https://github.com/jeparks808/grumpyscreen/tree/lifetime-print-time-full)). Adds the counter that the stock Elegoo firmware kept before COSMOS was installed, so the touchscreen shows the printer's full lifetime hours, in line with the figure PrintDeck reports. Specific to this printer and not submitted upstream.
 
 ## Features
 
